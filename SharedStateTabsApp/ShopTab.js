@@ -1,4 +1,3 @@
-
 import React from 'react';
 import { View, Text, Button, StyleSheet } from 'react-native';
 import { useCart } from './AppContext';
@@ -15,8 +14,13 @@ export default function ShopTab() {
   return (
     <View style={styles.container}>
       <Text style={styles.title}>Simple Shop</Text>
+
       <Text style={styles.subtitle}>
         Items in your cart: {cart.length}
+      </Text>
+
+      <Text style={styles.productCount}>
+        {products.length} products available
       </Text>
 
       {products.map((product) => (
@@ -34,7 +38,9 @@ export default function ShopTab() {
         </View>
       ))}
 
-      {saving && <Text style={styles.status}>Saving...</Text>}
+      {saving && (
+        <Text style={styles.status}>Saving...</Text>
+      )}
     </View>
   );
 }
@@ -54,7 +60,13 @@ const styles = StyleSheet.create({
   subtitle: {
     fontSize: 15,
     color: '#64748b',
-    marginBottom: 20,
+    marginBottom: 8,
+  },
+  productCount: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: '#2563eb',
+    marginBottom: 16,
   },
   card: {
     padding: 16,
