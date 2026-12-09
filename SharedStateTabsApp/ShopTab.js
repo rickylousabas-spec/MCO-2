@@ -1,3 +1,4 @@
+
 import React from 'react';
 import { View, Text, Button, StyleSheet } from 'react-native';
 import { useCart } from './AppContext';
@@ -42,23 +43,26 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     padding: 20,
-    backgroundColor: '#fff',
+    backgroundColor: '#f8fafc',
   },
   title: {
-    fontSize: 25,
+    fontSize: 26,
     fontWeight: 'bold',
+    color: '#1e3a8a',
     marginBottom: 8,
   },
   subtitle: {
-    fontSize: 16,
+    fontSize: 15,
+    color: '#64748b',
     marginBottom: 20,
   },
   card: {
-    padding: 15,
+    padding: 16,
     marginBottom: 12,
+    backgroundColor: '#fff',
     borderWidth: 1,
-    borderColor: '#ddd',
-    borderRadius: 8,
+    borderColor: '#e2e8f0',
+    borderRadius: 12,
   },
   productInfo: {
     marginBottom: 10,
@@ -66,6 +70,7 @@ const styles = StyleSheet.create({
   name: {
     fontSize: 18,
     fontWeight: '600',
+    color: '#0f172a',
   },
   status: {
     marginTop: 15,
