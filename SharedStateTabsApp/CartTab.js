@@ -1,3 +1,4 @@
+
 import React from 'react';
 import { View, Text, Button, FlatList, StyleSheet } from 'react-native';
 import { useCart } from './AppContext';
@@ -42,26 +43,28 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     padding: 20,
-    backgroundColor: '#fff',
+    backgroundColor: '#f8fafc',
   },
   title: {
     fontSize: 25,
     fontWeight: 'bold',
+    color: '#1e3a8a',
     marginBottom: 20,
   },
   empty: {
     fontSize: 16,
-    color: '#666',
+    color: '#64748b',
   },
   card: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    padding: 15,
+    padding: 16,
     marginBottom: 12,
+    backgroundColor: '#fff',
     borderWidth: 1,
-    borderColor: '#ddd',
-    borderRadius: 8,
+    borderColor: '#e2e8f0',
+    borderRadius: 12,
   },
   itemInfo: {
     flex: 1,
@@ -69,10 +72,12 @@ const styles = StyleSheet.create({
   name: {
     fontSize: 17,
     fontWeight: '600',
+    color: '#0f172a',
   },
   total: {
     fontSize: 20,
     fontWeight: 'bold',
+    color: '#1d4ed8',
     marginTop: 15,
   },
 });
