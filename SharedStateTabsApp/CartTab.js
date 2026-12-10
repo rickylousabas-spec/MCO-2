@@ -1,83 +1,81 @@
-
-import React from 'react';
-import { View, Text, Button, FlatList, StyleSheet } from 'react-native';
+import React, { useState } from 'react';
+import { View, Text, FlatList, Pressable, StyleSheet } from 'react-native';
 import { useCart } from './AppContext';
 
-export default function CartTab() {
-  const { cart, removeFromCart } = useCart();
+function SmallButton({ label, onPress, danger }) {
+  return (
+    <Pressable accessibilityRole="button" onPress={onPress} style={styles.small}>
+      <Text style={[styles.smallText, danger && styles.danger]}>{label}</Text>
+    </Pressable>
+  );
+}
 
-  const total = cart.reduce((sum, item) => sum + item.price, 0);
+export default function CartTab() {
+  const { cart, total, changeQty, removeFromCart, clearCart } = useCart();
+  const [ordered, setOrdered] = useState(false);
+
+  const checkout = () => {
+    clearCart();
+    setOrdered(true);
+  };
+
+  // Hide the order message once the cart has items again.
+  if (ordered && cart.length > 0) setOrdered(false);
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>My Shopping Cart</Text>
-
-      {cart.length === 0 ? (
-        <Text style={styles.empty}>Your cart is empty.</Text>
-      ) : (
-        <FlatList
-          data={cart}
-          keyExtractor={(item, index) => `${item.id}-${index}`}
-          renderItem={({ item, index }) => (
-            <View style={styles.card}>
-              <View style={styles.itemInfo}>
-                <Text style={styles.name}>{item.name}</Text>
-                <Text>₱{item.price}</Text>
-              </View>
-              <Button
-                title="Remove"
-                color="#dc2626"
-                onPress={() => removeFromCart(index)}
-              />
+      <FlatList
+        data={cart}
+        keyExtractor={(item) => String(item.id)}
+        ListEmptyComponent={
+          <Text style={styles.empty}>
+            {ordered ? 'Order placed. Salamat!' : 'Your cart is empty. Add items in the Shop tab.'}
+          </Text>
+        }
+        renderItem={({ item }) => (
+          <View style={styles.card}>
+            <Text style={styles.name}>{item.emoji} {item.name}</Text>
+            <Text style={styles.price}>
+              ₱{item.price} × {item.qty} = ₱{(item.price * item.qty).toLocaleString()}
+            </Text>
+            <View style={styles.row}>
+              <SmallButton label="−" onPress={() => changeQty(item.id, -1)} />
+              <Text style={styles.qty}>{item.qty}</Text>
+              <SmallButton label="+" onPress={() => changeQty(item.id, 1)} />
+              <View style={styles.spacer} />
+              <SmallButton label="Remove" danger onPress={() => removeFromCart(item.id)} />
             </View>
-          )}
-        />
+          </View>
+        )}
+      />
+      {cart.length > 0 && (
+        <View>
+          <Text style={styles.total}>Total: ₱{total.toLocaleString()}</Text>
+          <Pressable accessibilityRole="button" onPress={checkout} style={styles.checkout}>
+            <Text style={styles.checkoutText}>Place order</Text>
+          </Pressable>
+        </View>
       )}
-
-      <Text style={styles.total}>Total: ₱{total}</Text>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    padding: 20,
-    backgroundColor: '#f8fafc',
-  },
-  title: {
-    fontSize: 25,
-    fontWeight: 'bold',
-    color: '#1e3a8a',
-    marginBottom: 20,
-  },
-  empty: {
-    fontSize: 16,
-    color: '#64748b',
-  },
+  container: { flex: 1, padding: 16, backgroundColor: '#f8fafc' },
   card: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    padding: 16,
-    marginBottom: 12,
-    backgroundColor: '#fff',
-    borderWidth: 1,
-    borderColor: '#e2e8f0',
-    borderRadius: 12,
+    padding: 14, marginBottom: 12, backgroundColor: '#fff',
+    borderWidth: 1, borderColor: '#e2e8f0', borderRadius: 12,
   },
-  itemInfo: {
-    flex: 1,
-  },
-  name: {
-    fontSize: 17,
-    fontWeight: '600',
-    color: '#0f172a',
-  },
-  total: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    color: '#1d4ed8',
-    marginTop: 15,
-  },
+  name: { fontSize: 17, fontWeight: '600', color: '#0f172a' },
+  price: { color: '#475569', marginVertical: 6 },
+  row: { flexDirection: 'row', alignItems: 'center' },
+  small: { borderWidth: 1, borderColor: '#cbd5e1', borderRadius: 8, paddingVertical: 8, paddingHorizontal: 14 },
+  smallText: { color: '#0f172a', fontWeight: '600' },
+  danger: { color: '#dc2626' },
+  qty: { minWidth: 36, textAlign: 'center', fontWeight: '600' },
+  spacer: { flex: 1 },
+  empty: { color: '#64748b', textAlign: 'center', marginTop: 24 },
+  total: { fontSize: 20, fontWeight: 'bold', color: '#1d4ed8', marginVertical: 12 },
+  checkout: { backgroundColor: '#2563eb', borderRadius: 10, padding: 14, alignItems: 'center' },
+  checkoutText: { color: '#fff', fontWeight: '700', fontSize: 16 },
 });
