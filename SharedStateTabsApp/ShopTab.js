@@ -1,92 +1,76 @@
-import React from 'react';
-import { View, Text, Button, StyleSheet } from 'react-native';
+import React, { useState } from 'react';
+import { View, Text, TextInput, FlatList, Pressable, StyleSheet } from 'react-native';
 import { useCart } from './AppContext';
 
 const products = [
-  { id: 1, name: 'T-shirt', price: 250 },
-  { id: 2, name: 'Backpack', price: 500 },
-  { id: 3, name: 'Water Bottle', price: 150 },
+  { id: 1, name: 'T-shirt', price: 250, emoji: '👕' },
+  { id: 2, name: 'Backpack', price: 500, emoji: '🎒' },
+  { id: 3, name: 'Water Bottle', price: 150, emoji: '🍶' },
 ];
 
 export default function ShopTab() {
-  const { cart, saving, addToCart } = useCart();
+  const { loaded, savingId, addToCart } = useCart();
+  const [search, setSearch] = useState('');
+
+  const results = products.filter((p) =>
+    p.name.toLowerCase().includes(search.trim().toLowerCase())
+  );
+  const busy = !loaded || savingId !== null;
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>Simple Shop</Text>
-
-      <Text style={styles.subtitle}>
-        Items in your cart: {cart.length}
-      </Text>
-
-      <Text style={styles.productCount}>
-        {products.length} products available
-      </Text>
-
-      {products.map((product) => (
-        <View key={product.id} style={styles.card}>
-          <View style={styles.productInfo}>
-            <Text style={styles.name}>{product.name}</Text>
-            <Text>₱{product.price}</Text>
+      <TextInput
+        style={styles.search}
+        placeholder="Search products"
+        placeholderTextColor="#64748b"
+        value={search}
+        onChangeText={setSearch}
+      />
+      <FlatList
+        data={results}
+        keyExtractor={(item) => String(item.id)}
+        keyboardShouldPersistTaps="handled"
+        ListEmptyComponent={<Text style={styles.empty}>No products match your search.</Text>}
+        renderItem={({ item }) => (
+          <View style={styles.card}>
+            <Text style={styles.emoji}>{item.emoji}</Text>
+            <View style={styles.info}>
+              <Text style={styles.name}>{item.name}</Text>
+              <Text style={styles.price}>₱{item.price.toLocaleString()}</Text>
+            </View>
+            <Pressable
+              accessibilityRole="button"
+              disabled={busy}
+              onPress={() => addToCart(item)}
+              style={[styles.button, busy && styles.disabled]}
+            >
+              <Text style={styles.buttonText}>
+                {savingId === item.id ? 'Adding…' : 'Add to cart'}
+              </Text>
+            </Pressable>
           </View>
-
-          <Button
-            title="Add to Cart"
-            onPress={() => addToCart(product)}
-            disabled={saving}
-          />
-        </View>
-      ))}
-
-      {saving && (
-        <Text style={styles.status}>Saving...</Text>
-      )}
+        )}
+      />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    padding: 20,
-    backgroundColor: '#f8fafc',
-  },
-  title: {
-    fontSize: 26,
-    fontWeight: 'bold',
-    color: '#1e3a8a',
-    marginBottom: 8,
-  },
-  subtitle: {
-    fontSize: 15,
-    color: '#64748b',
-    marginBottom: 8,
-  },
-  productCount: {
-    fontSize: 13,
-    fontWeight: '600',
-    color: '#2563eb',
-    marginBottom: 16,
+  container: { flex: 1, padding: 16, backgroundColor: '#f8fafc' },
+  search: {
+    backgroundColor: '#fff', borderWidth: 1, borderColor: '#cbd5e1',
+    borderRadius: 10, padding: 12, marginBottom: 16, color: '#0f172a',
   },
   card: {
-    padding: 16,
-    marginBottom: 12,
-    backgroundColor: '#fff',
-    borderWidth: 1,
-    borderColor: '#e2e8f0',
-    borderRadius: 12,
+    flexDirection: 'row', alignItems: 'center', padding: 14, marginBottom: 12,
+    backgroundColor: '#fff', borderWidth: 1, borderColor: '#e2e8f0', borderRadius: 12,
   },
-  productInfo: {
-    marginBottom: 10,
-  },
-  name: {
-    fontSize: 18,
-    fontWeight: '600',
-    color: '#0f172a',
-  },
-  status: {
-    marginTop: 15,
-    color: '#2563eb',
-    fontWeight: 'bold',
-  },
+  emoji: { fontSize: 32, marginRight: 12 },
+  info: { flex: 1 },
+  name: { fontSize: 17, fontWeight: '600', color: '#0f172a' },
+  price: { color: '#475569', marginTop: 2 },
+  button: { backgroundColor: '#2563eb', borderRadius: 8, paddingVertical: 10, paddingHorizontal: 14 },
+  disabled: { opacity: 0.5 },
+  buttonText: { color: '#fff', fontWeight: '600' },
+  empty: { color: '#64748b', textAlign: 'center', marginTop: 24 },
 });
