@@ -51,6 +51,10 @@ export default function App() {
     <View style={styles.container}>
       <Text style={styles.title}>User List</Text>
 
+      <Text style={styles.subtitle}>
+        {users.length} users found
+      </Text>
+
       <FlatList
         data={users}
         keyExtractor={(item) => item.id.toString()}
@@ -75,6 +79,11 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 24,
     fontWeight: 'bold',
+    marginBottom: 5,
+  },
+  subtitle: {
+    fontSize: 14,
+    color: '#666666',
     marginBottom: 15,
   },
   card: {
