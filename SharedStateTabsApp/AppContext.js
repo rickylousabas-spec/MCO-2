@@ -1,69 +1,119 @@
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, {
+  createContext,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react';
+
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-const CartContext = createContext();
-const STORAGE_KEY = 'cart';
+const CartContext = createContext(null);
+const STORAGE_KEY = '@shared_state_tabs_cart_v2';
 
 export function CartProvider({ children }) {
-  const [cart, setCart] = useState([]); // [{ id, name, price, emoji, qty }]
-  const [savingId, setSavingId] = useState(null);
+  const [cart, setCart] = useState([]);
   const [loaded, setLoaded] = useState(false);
+  const [savingIds, setSavingIds] = useState([]);
 
-  // Load the saved cart once when the app opens.
   useEffect(() => {
-    AsyncStorage.getItem(STORAGE_KEY)
-      .then((saved) => saved && setCart(JSON.parse(saved)))
-      .catch((error) => console.warn('Could not load cart', error))
-      .finally(() => setLoaded(true));
+    const loadCart = async () => {
+      try {
+        const saved = await AsyncStorage.getItem(STORAGE_KEY);
+
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed)) setCart(parsed);
+        }
+      } catch (error) {
+        console.warn(error);
+      } finally {
+        setLoaded(true);
+      }
+    };
+
+    loadCart();
   }, []);
 
-  // Save every change, but only after loading is done.
   useEffect(() => {
     if (!loaded) return;
-    AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(cart)).catch((error) =>
-      console.warn('Could not save cart', error)
-    );
+
+    AsyncStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify(cart)
+    ).catch(error => console.warn(error));
   }, [cart, loaded]);
 
-  const addToCart = async (product) => {
-    setSavingId(product.id);
-
-    // Simulate a short save operation for this exercise.
-    await new Promise((resolve) => setTimeout(resolve, 1000));
-
-    setCart((current) =>
-      current.some((item) => item.id === product.id)
-        ? current.map((item) =>
-            item.id === product.id ? { ...item, qty: item.qty + 1 } : item
-          )
-        : [...current, { ...product, qty: 1 }]
+  const addToCart = product => {
+    setSavingIds(current =>
+      current.includes(product.id)
+        ? current
+        : [...current, product.id]
     );
-    setSavingId(null);
+
+    setCart(current => {
+      const existing = current.find(
+        item => item.id === product.id
+      );
+
+      return existing
+        ? current.map(item =>
+            item.id === product.id
+              ? { ...item, qty: item.qty + 1 }
+              : item
+          )
+        : [...current, { ...product, qty: 1 }];
+    });
+
+    setSavingIds(current =>
+      current.filter(id => id !== product.id)
+    );
   };
 
-  // A quantity of 0 removes the item.
-  const changeQty = (id, amount) =>
-    setCart((current) =>
+  const changeQty = (id, amount) => {
+    setCart(current =>
       current
-        .map((item) => (item.id === id ? { ...item, qty: item.qty + amount } : item))
-        .filter((item) => item.qty > 0)
+        .map(item =>
+          item.id === id
+            ? { ...item, qty: item.qty + amount }
+            : item
+        )
+        .filter(item => item.qty > 0)
     );
+  };
 
-  const removeFromCart = (id) =>
-    setCart((current) => current.filter((item) => item.id !== id));
+  const removeFromCart = id => {
+    setCart(current =>
+      current.filter(item => item.id !== id)
+    );
+  };
 
   const clearCart = () => setCart([]);
 
-  const count = cart.reduce((sum, item) => sum + item.qty, 0);
-  const total = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+  const count = cart.reduce(
+    (sum, item) => sum + item.qty,
+    0
+  );
+
+  const total = cart.reduce(
+    (sum, item) => sum + item.price * item.qty,
+    0
+  );
+
+  const value = useMemo(() => ({
+    cart,
+    count,
+    total,
+    loaded,
+    savingIds,
+    addToCart,
+    changeQty,
+    removeFromCart,
+    clearCart,
+  }), [cart, count, total, loaded, savingIds]);
 
   return (
-    <CartContext.Provider
-      value={{
-        cart, count, total, loaded, savingId,
-        addToCart, changeQty, removeFromCart, clearCart,
-      }}
-    >
+    <CartContext.Provider value={value}>
       {children}
     </CartContext.Provider>
   );
