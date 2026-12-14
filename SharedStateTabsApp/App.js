@@ -3,6 +3,7 @@ import { Text } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+
 import { CartProvider, useCart } from './AppContext';
 import ShopTab from './ShopTab';
 import CartTab from './CartTab';
@@ -15,15 +16,21 @@ function Tabs() {
   return (
     <Tab.Navigator
       screenOptions={{
-        headerStyle: { backgroundColor: '#102A43' },
-        headerTintColor: '#fff',
-        headerTitleStyle: { fontWeight: '800' },
-        tabBarActiveTintColor: '#087F5B',
-        tabBarInactiveTintColor: '#8293A5',
+        headerShown: false,
+        tabBarActiveTintColor: '#168568',
+        tabBarInactiveTintColor: '#98A2B3',
+        tabBarLabelStyle: {
+          fontSize: 11,
+          fontWeight: '800',
+          marginBottom: 5,
+        },
         tabBarStyle: {
           height: 68,
-          paddingTop: 8,
+          paddingTop: 9,
           paddingBottom: 8,
+          backgroundColor: '#FFFFFF',
+          borderTopColor: '#EDF0F4',
+          elevation: 12,
         },
       }}
     >
@@ -31,8 +38,12 @@ function Tabs() {
         name="Shop"
         component={ShopTab}
         options={{
-          title: 'Everyday Market',
-          tabBarIcon: () => <Text>🛍️</Text>,
+          tabBarLabel: 'Discover',
+          tabBarIcon: ({ focused }) => (
+            <Text style={{ fontSize: 21, opacity: focused ? 1 : 0.6 }}>
+              🏪
+            </Text>
+          ),
         }}
       />
 
@@ -40,9 +51,13 @@ function Tabs() {
         name="Cart"
         component={CartTab}
         options={{
-          title: 'Shopping Cart',
-          tabBarBadge: count || undefined,
-          tabBarIcon: () => <Text>🛒</Text>,
+          tabBarLabel: 'My Cart',
+          tabBarBadge: count > 0 ? count : undefined,
+          tabBarIcon: ({ focused }) => (
+            <Text style={{ fontSize: 21, opacity: focused ? 1 : 0.6 }}>
+              🛒
+            </Text>
+          ),
         }}
       />
     </Tab.Navigator>
