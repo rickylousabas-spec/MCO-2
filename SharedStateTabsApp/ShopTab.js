@@ -1,4 +1,3 @@
-
 import React, { useMemo, useState } from 'react';
 import {
   View,
@@ -7,129 +6,50 @@ import {
   FlatList,
   Pressable,
   StyleSheet,
-  ScrollView,
+  StatusBar,
 } from 'react-native';
-
 import { useCart } from './AppContext';
 
 const products = [
-  {
-    id: 1,
-    name: 'Classic T-shirt',
-    category: 'Apparel',
-    price: 250,
-    emoji: '👕',
-    color: '#E5F0FF',
-    description: 'Soft and comfortable everyday wear',
-    tag: 'POPULAR',
-  },
-  {
-    id: 2,
-    name: 'Everyday Backpack',
-    category: 'Accessories',
-    price: 500,
-    emoji: '🎒',
-    color: '#FFF0DD',
-    description: 'Carry your essentials anywhere',
-    tag: 'BEST VALUE',
-  },
-  {
-    id: 3,
-    name: 'Water Bottle',
-    category: 'Essentials',
-    price: 150,
-    emoji: '🍶',
-    color: '#E2F7EF',
-    description: 'Stay refreshed every day',
-    tag: 'ESSENTIAL',
-  },
-  {
-    id: 4,
-    name: 'Wireless Earbuds',
-    category: 'Accessories',
-    price: 850,
-    emoji: '🎧',
-    color: '#F0EAFE',
-    description: 'Enjoy your favorite sounds',
-    tag: 'NEW',
-  },
-  {
-    id: 5,
-    name: 'Notebook Set',
-    category: 'Essentials',
-    price: 120,
-    emoji: '📓',
-    color: '#FCE8EF',
-    description: 'Organize your notes and ideas',
-    tag: 'STUDY PICK',
-  },
-  {
-    id: 6,
-    name: 'Casual Cap',
-    category: 'Apparel',
-    price: 180,
-    emoji: '🧢',
-    color: '#E9F3F5',
-    description: 'A simple everyday accessory',
-    tag: 'CASUAL',
-  },
+  { id: 1, name: 'Classic T-shirt', category: 'Apparel', price: 250, emoji: '👕', description: 'Comfortable everyday wear', color: '#E8EEFF' },
+  { id: 2, name: 'Travel Backpack', category: 'Accessories', price: 500, emoji: '🎒', description: 'Carry your essentials', color: '#FFF0DF' },
+  { id: 3, name: 'Water Bottle', category: 'Essentials', price: 150, emoji: '🍶', description: 'Stay fresh and hydrated', color: '#E1F5ED' },
+  { id: 4, name: 'Wireless Earbuds', category: 'Electronics', price: 850, emoji: '🎧', description: 'Enjoy your favorite music', color: '#F1E8FF' },
+  { id: 5, name: 'Notebook Set', category: 'Essentials', price: 120, emoji: '📒', description: 'For notes and ideas', color: '#FFF1E8' },
+  { id: 6, name: 'Classic Cap', category: 'Apparel', price: 180, emoji: '🧢', description: 'Simple everyday style', color: '#E7F0F7' },
 ];
 
-const categories = [
-  'All',
-  'Apparel',
-  'Accessories',
-  'Essentials',
-];
+const categories = ['All', 'Apparel', 'Accessories', 'Essentials', 'Electronics'];
 
-function ProductCard({ item, onAdd, loading }) {
+function ProductCard({ item, onAdd, disabled }) {
   return (
     <View style={styles.card}>
-      <View
-        style={[
-          styles.productArt,
-          { backgroundColor: item.color },
-        ]}
-      >
-        <Text style={styles.productEmoji}>
-          {item.emoji}
-        </Text>
-
-        <Text style={styles.tag}>
-          {item.tag}
-        </Text>
+      <View style={[styles.productImage, { backgroundColor: item.color }]}>
+        <Text style={styles.productEmoji}>{item.emoji}</Text>
+        <View style={styles.tag}>
+          <Text style={styles.tagText}>POPULAR</Text>
+        </View>
       </View>
 
       <View style={styles.productInfo}>
-        <Text style={styles.category}>
-          {item.category.toUpperCase()}
-        </Text>
+        <Text style={styles.category}>{item.category.toUpperCase()}</Text>
+        <Text style={styles.productName}>{item.name}</Text>
+        <Text style={styles.description}>{item.description}</Text>
 
-        <Text style={styles.productName}>
-          {item.name}
-        </Text>
-
-        <Text style={styles.description}>
-          {item.description}
-        </Text>
-
-        <View style={styles.cardFooter}>
-          <Text style={styles.price}>
-            ₱{item.price.toLocaleString()}
-          </Text>
+        <View style={styles.productFooter}>
+          <Text style={styles.price}>₱{item.price.toLocaleString()}</Text>
 
           <Pressable
-            accessibilityRole="button"
-            disabled={loading}
             onPress={onAdd}
+            disabled={disabled}
             style={({ pressed }) => [
               styles.addButton,
               pressed && styles.pressed,
-              loading && styles.disabled,
+              disabled && styles.disabledButton,
             ]}
           >
             <Text style={styles.addButtonText}>
-              {loading ? 'Adding...' : '+ Add'}
+              {disabled ? 'Adding...' : '+ Add'}
             </Text>
           </Pressable>
         </View>
@@ -139,175 +59,115 @@ function ProductCard({ item, onAdd, loading }) {
 }
 
 export default function ShopTab() {
-  const {
-    loaded,
-    savingIds,
-    addToCart,
-    count,
-  } = useCart();
-
+  const { loaded, savingId, addToCart, count } = useCart();
   const [search, setSearch] = useState('');
-  const [category, setCategory] = useState('All');
+  const [selectedCategory, setSelectedCategory] = useState('All');
 
   const results = useMemo(() => {
-    return products.filter(product => {
-      const matchesSearch =
-        `${product.name} ${product.category}`
-          .toLowerCase()
-          .includes(search.trim().toLowerCase());
-
+    return products.filter((item) => {
+      const matchesSearch = item.name.toLowerCase().includes(search.toLowerCase());
       const matchesCategory =
-        category === 'All' ||
-        product.category === category;
+        selectedCategory === 'All' || item.category === selectedCategory;
 
       return matchesSearch && matchesCategory;
     });
-  }, [search, category]);
+  }, [search, selectedCategory]);
 
   return (
     <View style={styles.container}>
-      <ScrollView
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={styles.scrollContent}
-      >
-        {/* HEADER */}
-        <View style={styles.hero}>
-          <Text style={styles.eyebrow}>
-            WELCOME TO YOUR EVERYDAY STORE
-          </Text>
+      <StatusBar barStyle="light-content" backgroundColor="#101827" />
 
-          <Text style={styles.heroTitle}>
-            Good finds.{'\n'}Better everyday.
-          </Text>
-
-          <Text style={styles.heroSubtitle}>
-            Discover simple essentials at friendly prices.
-          </Text>
-
-          <View style={styles.cartSummary}>
-            <Text style={styles.cartIcon}>🛒</Text>
-
-            <View>
-              <Text style={styles.cartSummaryNumber}>
-                {count} {count === 1 ? 'item' : 'items'}
-              </Text>
-
-              <Text style={styles.cartSummaryLabel}>
-                in your shopping cart
-              </Text>
-            </View>
+      <View style={styles.header}>
+        <View style={styles.topRow}>
+          <View>
+            <Text style={styles.brand}>NOVA MARKET</Text>
+            <Text style={styles.greeting}>Welcome back!</Text>
           </View>
 
-          <View style={styles.heroDecoration}>
-            <Text style={{ fontSize: 42 }}>✨</Text>
+          <View style={styles.cartCircle}>
+            <Text style={styles.cartIcon}>🛒</Text>
+            <View style={styles.cartBadge}>
+              <Text style={styles.badgeText}>{count}</Text>
+            </View>
           </View>
         </View>
 
-        {/* PRODUCTS */}
-        <View style={styles.content}>
-          <View style={styles.sectionHeading}>
-            <View>
-              <Text style={styles.sectionTitle}>
-                Explore products
-              </Text>
+        <Text style={styles.heroTitle}>
+          Discover your{'\n'}everyday essentials.
+        </Text>
+        <Text style={styles.heroSubtitle}>
+          Quality finds. Great prices. Easy shopping.
+        </Text>
+      </View>
 
-              <Text style={styles.sectionSubtitle}>
-                Find something useful for your day.
-              </Text>
-            </View>
-
-            <Text style={styles.resultCount}>
-              {results.length} items
-            </Text>
+      <View style={styles.content}>
+        <View style={styles.sectionHeader}>
+          <View>
+            <Text style={styles.sectionTitle}>Explore products</Text>
+            <Text style={styles.sectionSubtitle}>Find something you love</Text>
           </View>
+          <Text style={styles.itemCount}>{results.length} items</Text>
+        </View>
 
-          {/* SEARCH */}
-          <View style={styles.searchBox}>
-            <Text style={styles.searchIcon}>⌕</Text>
+        <View style={styles.searchBox}>
+          <Text style={styles.searchIcon}>⌕</Text>
+          <TextInput
+            style={styles.searchInput}
+            placeholder="Search products..."
+            placeholderTextColor="#9CA3AF"
+            value={search}
+            onChangeText={setSearch}
+          />
+          {search.length > 0 && (
+            <Pressable onPress={() => setSearch('')}>
+              <Text style={styles.clearText}>✕</Text>
+            </Pressable>
+          )}
+        </View>
 
-            <TextInput
-              style={styles.search}
-              placeholder="Search products..."
-              placeholderTextColor="#9AA8B5"
-              value={search}
-              onChangeText={setSearch}
-              returnKeyType="search"
-            />
+        <FlatList
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          data={categories}
+          keyExtractor={(item) => item}
+          style={styles.categoryList}
+          renderItem={({ item }) => {
+            const active = selectedCategory === item;
 
-            {search.length > 0 && (
-              <Pressable onPress={() => setSearch('')}>
-                <Text style={styles.clearSearch}>✕</Text>
-              </Pressable>
-            )}
-          </View>
-
-          {/* CATEGORY FILTER */}
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.categoryList}
-          >
-            {categories.map(item => (
+            return (
               <Pressable
-                key={item}
-                onPress={() => setCategory(item)}
-                style={[
-                  styles.categoryChip,
-                  category === item &&
-                    styles.categoryChipActive,
-                ]}
+                onPress={() => setSelectedCategory(item)}
+                style={[styles.categoryButton, active && styles.activeCategory]}
               >
-                <Text
-                  style={[
-                    styles.categoryChipText,
-                    category === item &&
-                      styles.categoryChipTextActive,
-                  ]}
-                >
+                <Text style={[styles.categoryButtonText, active && styles.activeCategoryText]}>
                   {item}
                 </Text>
               </Pressable>
-            ))}
-          </ScrollView>
+            );
+          }}
+        />
 
-          {/* PRODUCT LIST */}
-          {!loaded ? (
-            <Text style={styles.loading}>
-              Loading your store...
-            </Text>
-          ) : (
-            <FlatList
-              data={results}
-              scrollEnabled={false}
-              keyExtractor={item => String(item.id)}
-              renderItem={({ item }) => (
-                <ProductCard
-                  item={item}
-                  loading={savingIds.includes(item.id)}
-                  onAdd={() => addToCart(item)}
-                />
-              )}
-              ListEmptyComponent={
-                <View style={styles.empty}>
-                  <Text style={styles.emptyEmoji}>🔎</Text>
-
-                  <Text style={styles.emptyTitle}>
-                    No products found
-                  </Text>
-
-                  <Text style={styles.emptyText}>
-                    Try another keyword or category.
-                  </Text>
-                </View>
-              }
-            />
-          )}
-
-          <Text style={styles.footer}>
-            Made for simple, everyday shopping.
-          </Text>
-        </View>
-      </ScrollView>
+        {!loaded ? (
+          <Text style={styles.loading}>Loading products...</Text>
+        ) : (
+          <FlatList
+            data={results}
+            keyExtractor={(item) => String(item.id)}
+            showsVerticalScrollIndicator={false}
+            contentContainerStyle={styles.productList}
+            renderItem={({ item }) => (
+              <ProductCard
+                item={item}
+                onAdd={() => addToCart(item)}
+                disabled={savingId !== null}
+              />
+            )}
+            ListEmptyComponent={
+              <Text style={styles.empty}>No products found.</Text>
+            }
+          />
+        )}
+      </View>
     </View>
   );
 }
@@ -315,293 +175,241 @@ export default function ShopTab() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F4F7FA',
+    backgroundColor: '#F5F7FA',
   },
-
-  scrollContent: {
-    paddingBottom: 24,
-  },
-
-  hero: {
-    backgroundColor: '#102A43',
+  header: {
+    backgroundColor: '#101827',
     paddingHorizontal: 22,
-    paddingTop: 25,
-    paddingBottom: 27,
+    paddingTop: 20,
+    paddingBottom: 30,
     borderBottomLeftRadius: 28,
     borderBottomRightRadius: 28,
-    overflow: 'hidden',
   },
-
-  eyebrow: {
-    color: '#8DE0C1',
+  topRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  brand: {
+    color: '#70D6B3',
+    fontSize: 12,
+    fontWeight: '900',
+    letterSpacing: 2,
+  },
+  greeting: {
+    color: '#D5DCE7',
+    fontSize: 13,
+    marginTop: 5,
+  },
+  cartCircle: {
+    backgroundColor: '#263449',
+    width: 48,
+    height: 48,
+    borderRadius: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  cartIcon: {
+    fontSize: 21,
+  },
+  cartBadge: {
+    position: 'absolute',
+    right: -5,
+    top: -5,
+    backgroundColor: '#31B98B',
+    width: 20,
+    height: 20,
+    borderRadius: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  badgeText: {
+    color: '#FFFFFF',
     fontSize: 10,
-    letterSpacing: 1.2,
     fontWeight: '900',
   },
-
   heroTitle: {
     color: '#FFFFFF',
-    fontSize: 32,
-    lineHeight: 38,
+    fontSize: 29,
+    lineHeight: 36,
     fontWeight: '900',
-    marginTop: 13,
+    marginTop: 28,
   },
-
   heroSubtitle: {
-    color: '#C2D1DF',
+    color: '#AEBACA',
     fontSize: 13,
-    marginTop: 9,
-    lineHeight: 19,
+    marginTop: 10,
   },
-
-  cartSummary: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    alignSelf: 'flex-start',
-    backgroundColor: '#1D405A',
-    paddingVertical: 10,
-    paddingHorizontal: 14,
-    borderRadius: 14,
-    marginTop: 20,
-    gap: 10,
-  },
-
-  cartIcon: {
-    fontSize: 22,
-  },
-
-  cartSummaryNumber: {
-    color: '#FFFFFF',
-    fontWeight: '900',
-    fontSize: 14,
-  },
-
-  cartSummaryLabel: {
-    color: '#B8CBD9',
-    fontSize: 10,
-    marginTop: 2,
-  },
-
-  heroDecoration: {
-    position: 'absolute',
-    right: 20,
-    top: 52,
-    opacity: 0.22,
-  },
-
   content: {
-    paddingHorizontal: 17,
+    flex: 1,
+    paddingHorizontal: 18,
     paddingTop: 22,
   },
-
-  sectionHeading: {
+  sectionHeader: {
     flexDirection: 'row',
-    alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: 14,
+    alignItems: 'center',
   },
-
   sectionTitle: {
-    color: '#152B3C',
+    color: '#172337',
     fontSize: 20,
     fontWeight: '900',
   },
-
   sectionSubtitle: {
-    color: '#8292A0',
-    fontSize: 11,
+    color: '#8994A3',
+    fontSize: 12,
     marginTop: 4,
   },
-
-  resultCount: {
-    color: '#087F5B',
+  itemCount: {
+    color: '#168568',
     fontWeight: '800',
-    fontSize: 11,
+    fontSize: 12,
   },
-
   searchBox: {
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: '#FFFFFF',
-    borderRadius: 13,
-    paddingHorizontal: 13,
+    borderRadius: 15,
+    paddingHorizontal: 14,
+    height: 50,
+    marginTop: 18,
     borderWidth: 1,
-    borderColor: '#E7EDF2',
-    marginBottom: 13,
+    borderColor: '#E9EDF2',
   },
-
   searchIcon: {
-    color: '#8292A0',
-    fontSize: 24,
-    marginRight: 8,
+    fontSize: 25,
+    color: '#82909E',
+    marginRight: 9,
   },
-
-  search: {
+  searchInput: {
     flex: 1,
-    paddingVertical: 13,
-    color: '#152B3C',
-    fontSize: 13,
+    color: '#172337',
+    fontSize: 14,
   },
-
-  clearSearch: {
-    color: '#8292A0',
-    fontSize: 16,
+  clearText: {
+    color: '#82909E',
     padding: 5,
   },
-
   categoryList: {
-    gap: 8,
-    paddingBottom: 16,
+    maxHeight: 48,
+    marginTop: 15,
   },
-
-  categoryChip: {
-    paddingHorizontal: 15,
-    paddingVertical: 9,
-    borderRadius: 20,
-    backgroundColor: '#E8EEF3',
+  categoryButton: {
+    backgroundColor: '#FFFFFF',
+    paddingHorizontal: 16,
+    paddingVertical: 11,
+    borderRadius: 12,
+    marginRight: 9,
+    borderWidth: 1,
+    borderColor: '#E9EDF2',
   },
-
-  categoryChipActive: {
-    backgroundColor: '#087F5B',
+  activeCategory: {
+    backgroundColor: '#168568',
+    borderColor: '#168568',
   },
-
-  categoryChipText: {
-    color: '#637587',
-    fontSize: 11,
-    fontWeight: '800',
+  categoryButtonText: {
+    color: '#647184',
+    fontWeight: '700',
+    fontSize: 12,
   },
-
-  categoryChipTextActive: {
+  activeCategoryText: {
     color: '#FFFFFF',
   },
-
+  productList: {
+    paddingTop: 15,
+    paddingBottom: 25,
+  },
   card: {
     flexDirection: 'row',
     backgroundColor: '#FFFFFF',
-    borderRadius: 17,
+    borderRadius: 19,
     padding: 11,
-    marginBottom: 12,
+    marginBottom: 13,
     borderWidth: 1,
-    borderColor: '#EAF0F4',
-    elevation: 2,
+    borderColor: '#EDF0F4',
   },
-
-  productArt: {
-    width: 105,
-    minHeight: 126,
-    borderRadius: 13,
+  productImage: {
+    width: 112,
+    height: 120,
+    borderRadius: 15,
     alignItems: 'center',
     justifyContent: 'center',
     position: 'relative',
   },
-
   productEmoji: {
     fontSize: 43,
   },
-
   tag: {
     position: 'absolute',
     bottom: 8,
-    fontSize: 7,
-    fontWeight: '900',
-    color: '#526779',
+    backgroundColor: '#FFFFFF',
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 7,
   },
-
+  tagText: {
+    fontSize: 8,
+    color: '#168568',
+    fontWeight: '900',
+  },
   productInfo: {
     flex: 1,
     paddingLeft: 13,
     justifyContent: 'center',
   },
-
   category: {
-    color: '#91A0AC',
-    fontSize: 8,
+    color: '#168568',
+    fontSize: 9,
     fontWeight: '900',
     letterSpacing: 1,
   },
-
   productName: {
-    color: '#172F42',
-    fontSize: 15,
+    color: '#172337',
+    fontSize: 16,
     fontWeight: '900',
     marginTop: 5,
   },
-
   description: {
-    color: '#8A99A5',
+    color: '#8994A3',
     fontSize: 10,
-    lineHeight: 15,
     marginTop: 4,
   },
-
-  cardFooter: {
+  productFooter: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginTop: 12,
+    marginTop: 13,
   },
-
   price: {
-    color: '#087F5B',
-    fontSize: 16,
+    color: '#168568',
+    fontSize: 17,
     fontWeight: '900',
   },
-
   addButton: {
-    backgroundColor: '#087F5B',
-    borderRadius: 9,
-    paddingVertical: 8,
+    backgroundColor: '#168568',
     paddingHorizontal: 13,
+    paddingVertical: 9,
+    borderRadius: 10,
   },
-
   addButtonText: {
     color: '#FFFFFF',
     fontSize: 11,
     fontWeight: '900',
   },
-
   pressed: {
-    opacity: 0.75,
+    opacity: 0.7,
   },
-
-  disabled: {
-    opacity: 0.55,
+  disabledButton: {
+    opacity: 0.5,
   },
-
   loading: {
     textAlign: 'center',
-    color: '#8292A0',
-    padding: 28,
+    marginTop: 30,
+    color: '#8994A3',
   },
-
   empty: {
-    alignItems: 'center',
-    paddingVertical: 35,
-    backgroundColor: '#FFFFFF',
-    borderRadius: 16,
-  },
-
-  emptyEmoji: {
-    fontSize: 32,
-  },
-
-  emptyTitle: {
-    color: '#172F42',
-    fontWeight: '900',
-    marginTop: 9,
-  },
-
-  emptyText: {
-    color: '#8A99A5',
-    fontSize: 11,
-    marginTop: 4,
-  },
-
-  footer: {
     textAlign: 'center',
-    color: '#A0ACB7',
-    fontSize: 10,
-    marginTop: 12,
-    marginBottom: 10,
+    marginTop: 35,
+    color: '#8994A3',
   },
 });
